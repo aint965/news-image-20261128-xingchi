@@ -2,6 +2,7 @@
 """Draw entry.png: a one-page newspaper front page summing up the world news
 of Saturday 28 November 2026. Flat vector-style art, drawn with PIL only."""
 from PIL import Image, ImageDraw, ImageFont
+import math
 
 W, H = 1024, 1024
 BG = (248, 244, 233)
@@ -57,60 +58,120 @@ def headline_panel(draw, x, y, w, h, kicker, kcolor, title, body, art):
     para(draw, x + 12, ty + 4, body, font(F, 13), w - 24, INK, 17)
 
 
+def star4(draw, cx, cy, r, color):
+    draw.polygon([(cx, cy - r), (cx + r * 0.28, cy - r * 0.28),
+                  (cx + r, cy), (cx + r * 0.28, cy + r * 0.28),
+                  (cx, cy + r), (cx - r * 0.28, cy + r * 0.28),
+                  (cx - r, cy), (cx - r * 0.28, cy - r * 0.28)],
+                 fill=color)
+
+
 def art_ballot(draw, x, y, w, h):
     draw.rectangle([x, y, x + w, y + h], fill=(226, 236, 245))
-    # ballot box
-    draw.rectangle([x + 95, y + 34, x + 205, y + 88], fill=NAVY)
-    draw.rectangle([x + 95, y + 34, x + 205, y + 46], fill=RED)
-    draw.rectangle([x + 125, y + 40, x + 175, y + 44], fill=WHITE)
-    # ballot paper going in, with a tick
-    draw.polygon([(x + 130, y + 8), (x + 172, y + 8), (x + 172, y + 42),
-                  (x + 130, y + 42)], fill=WHITE, outline=GREY)
-    draw.line([(x + 138, y + 26), (x + 146, y + 34), (x + 164, y + 14)],
-              fill=RED, width=4)
-    # small flag poles / stars
-    for cx in (x + 30, x + 270):
-        draw.line([(cx, y + 20), (cx, y + 88)], fill=GREY, width=3)
-        draw.polygon([(cx, y + 20), (cx + 26, y + 28), (cx, y + 36)],
+    # two gold pennant flags on poles
+    for cx in (x + 24, x + 276):
+        draw.line([(cx, y + 14), (cx, y + 88)], fill=GREY, width=3)
+        draw.polygon([(cx, y + 14), (cx + 26, y + 22), (cx, y + 30)],
                      fill=GOLD)
+    star4(draw, x + 62, y + 20, 7, GOLD)
+    star4(draw, x + 246, y + 30, 6, GOLD)
+    # ballot box with red lid and slot
+    draw.rectangle([x + 100, y + 42, x + 200, y + 84], fill=NAVY)
+    draw.rectangle([x + 100, y + 42, x + 200, y + 54], fill=RED)
+    draw.rectangle([x + 128, y + 46, x + 172, y + 50], fill=WHITE)
+    # ballot paper sliding in, tilted, with a red tick
+    draw.polygon([(x + 132, y + 14), (x + 170, y + 10), (x + 170, y + 44),
+                  (x + 132, y + 48)], fill=WHITE, outline=GREY)
+    draw.line([(x + 140, y + 34), (x + 148, y + 42), (x + 164, y + 20)],
+              fill=RED, width=4)
+    # pencil leaning on the box
+    draw.line([(x + 216, y + 48), (x + 236, y + 82)], fill=(240, 190, 40),
+              width=6)
+    draw.polygon([(x + 236, y + 82), (x + 242, y + 88), (x + 232, y + 88)],
+                 fill=(60, 60, 60))
+
+
+def draw_jet(draw, x, y, s=1.0, color=(52, 52, 62)):
+    """Fighter jet, top view, nose pointing right. s scales the shape."""
+    pts = [(x + 38 * s, y + 6 * s), (x + 22 * s, y + 2 * s),
+           (x + 11 * s, y + 0 * s), (x + 15 * s, y + 5 * s),
+           (x + 3 * s, y + 3 * s), (x + 0 * s, y + 6 * s),
+           (x + 3 * s, y + 9 * s), (x + 15 * s, y + 7 * s),
+           (x + 11 * s, y + 12 * s), (x + 22 * s, y + 10 * s)]
+    draw.polygon(pts, fill=color)
+    draw.ellipse([x + 25 * s, y + 4.5 * s, x + 31 * s, y + 7.5 * s],
+                 fill=(130, 170, 210))
+    # twin contrails behind the tail
+    draw.line([(x - 2 * s, y + 4 * s), (x - 16 * s, y + 3 * s)],
+              fill=(150, 160, 170), width=2)
+    draw.line([(x - 2 * s, y + 8 * s), (x - 16 * s, y + 9 * s)],
+              fill=(150, 160, 170), width=2)
 
 
 def art_taiwan(draw, x, y, w, h):
     draw.rectangle([x, y, x + w, y + h], fill=(205, 232, 240))
-    # island
-    draw.polygon([(x + 120, y + 12), (x + 165, y + 18), (x + 185, y + 45),
-                  (x + 170, y + 78), (x + 130, y + 82), (x + 108, y + 48)],
-                 fill=GREEN)
-    draw.ellipse([x + 138, y + 38, x + 152, y + 52], fill=GOLD)
-    # jets overhead
-    for jx, jy in ((x + 30, y + 18), (x + 215, y + 14), (x + 245, y + 52)):
-        draw.polygon([(jx, jy), (jx + 34, jy + 7), (jx, jy + 14),
-                      (jx + 8, jy + 7)], fill=(60, 60, 60))
+    # sea waves bottom-right
+    for wy, wl in ((y + 76, 26), (y + 82, 18)):
+        draw.arc([x + 218, wy, x + 218 + wl, wy + 10], 180, 360,
+                 fill=(90, 150, 180), width=2)
+    # Taiwan island: long leaf shape, wide north, tapering south
+    island = [(x + 138, y + 6), (x + 156, y + 8), (x + 168, y + 22),
+              (x + 174, y + 40), (x + 166, y + 58), (x + 154, y + 76),
+              (x + 144, y + 80), (x + 138, y + 62), (x + 130, y + 42),
+              (x + 128, y + 20)]
+    draw.polygon(island, fill=GREEN, outline=(20, 80, 45))
+    # Taipei marker + label
+    draw.ellipse([x + 145, y + 12, x + 153, y + 20], fill=GOLD,
+                 outline=(150, 110, 0))
+    draw.text((x + 166, y + 8), "TAIPEI", font=font(FB, 11), fill=NAVY)
+    # fighter jets overhead
+    draw_jet(draw, x + 22, y + 12, 0.9)
+    draw_jet(draw, x + 218, y + 30, 0.9)
+    # warship bottom-right
+    draw.polygon([(x + 208, y + 66), (x + 288, y + 66), (x + 280, y + 80),
+                  (x + 216, y + 80)], fill=(70, 70, 80))
+    draw.rectangle([x + 236, y + 56, x + 256, y + 66], fill=(70, 70, 80))
+    draw.line([(x + 246, y + 56), (x + 246, y + 46)], fill=(70, 70, 80),
+              width=2)
+    draw.polygon([(x + 246, y + 46), (x + 258, y + 49), (x + 246, y + 52)],
+                 fill=RED)
     # ballot slip bottom-left
-    draw.rectangle([x + 18, y + 58, x + 78, y + 88], fill=WHITE,
+    draw.rectangle([x + 14, y + 56, x + 74, y + 86], fill=WHITE,
                    outline=GREY)
-    draw.line([(x + 26, y + 80), (x + 34, y + 86), (x + 52, y + 66)],
+    draw.line([(x + 22, y + 78), (x + 30, y + 84), (x + 48, y + 64)],
               fill=RED, width=4)
 
 
 def art_blast(draw, x, y, w, h):
     draw.rectangle([x, y, x + w, y + h], fill=(245, 226, 200))
-    # school building first, explosion bursting above its roof
-    draw.rectangle([x + 70, y + 58, x + 230, y + 90], fill=(146, 94, 52))
-    draw.polygon([(x + 60, y + 60), (x + 150, y + 40), (x + 240, y + 60)],
+    # ground strip
+    draw.rectangle([x, y + 80, x + w, y + h], fill=(222, 196, 160))
+    # school building with roof, windows and door
+    draw.rectangle([x + 56, y + 54, x + 186, y + 88], fill=(146, 94, 52))
+    draw.polygon([(x + 48, y + 56), (x + 121, y + 38), (x + 194, y + 56)],
                  fill=(120, 60, 40))
-    for wx in (x + 86, x + 128, x + 170, x + 208):
-        draw.rectangle([wx, y + 68, wx + 16, y + 84], fill=(255, 240, 180))
-    # explosion starburst overlapping the roof apex
-    cx, cy = x + 150, y + 30
-    pts = []
-    import math
-    for i in range(16):
-        ang = i * math.pi / 8
-        r = 40 if i % 2 == 0 else 21
-        pts.append((cx + r * math.cos(ang), cy + r * math.sin(ang)))
-    draw.polygon(pts, fill=(234, 88, 12))
-    draw.ellipse([cx - 17, cy - 17, cx + 17, cy + 17], fill=(251, 191, 36))
+    for wx in (x + 68, x + 102, x + 140, x + 168):
+        draw.rectangle([wx, y + 64, wx + 14, y + 78], fill=(255, 240, 180))
+    draw.rectangle([x + 114, y + 70, x + 128, y + 88], fill=(70, 40, 20))
+    # depot shed beside the school
+    draw.rectangle([x + 200, y + 64, x + 252, y + 88], fill=(120, 110, 95))
+    draw.polygon([(x + 196, y + 66), (x + 226, y + 54), (x + 256, y + 66)],
+                 fill=(80, 70, 60))
+    draw.rectangle([x + 220, y + 72, x + 232, y + 88], fill=(60, 50, 40))
+    # explosion: layered cloud bursting above the roof apex
+    cx, cy = x + 121, y + 26
+    draw.ellipse([cx - 42, cy - 20, cx + 42, cy + 20], fill=(180, 40, 20))
+    draw.ellipse([cx - 30, cy - 14, cx + 30, cy + 14], fill=(234, 88, 12))
+    draw.ellipse([cx - 17, cy - 9, cx + 17, cy + 9], fill=(251, 191, 36))
+    # grey smoke puffs rising
+    for sx, sy, sr in ((cx - 30, cy - 26, 9), (cx + 4, cy - 30, 11),
+                       (cx + 32, cy - 24, 8)):
+        draw.ellipse([sx - sr, sy - sr, sx + sr, sy + sr],
+                     fill=(130, 125, 118))
+    # debris specks
+    for dx, dy in ((cx - 52, cy + 6), (cx + 56, cy - 2), (cx - 44, cy - 14),
+                   (cx + 48, cy + 12), (cx + 62, cy - 18)):
+        draw.ellipse([dx - 2, dy - 2, dx + 2, dy + 2], fill=(90, 60, 40))
 
 
 def region_box(draw, x, y, w, h, title, color, items):
@@ -176,6 +237,10 @@ def main():
          "offices."),
         ("Cricket: ", "NZ 356 (Blundell 89, Akash Deep 5/99); India 116/6 "
          "at stumps, day 2 of the 2nd Test."),
+        ("Indonesia: ", "weighs first subsidised fuel price hike in five "
+         "years (Reuters)."),
+        ("Kamchatka: ", "magnitude 6.7 quake strikes deep off Russia's "
+         "Pacific coast."),
     ])
     region_box(d, 517, 380, 497, 252, "EUROPE", NAVY, [
         ("Albania: ", "protest turns violent in Tirana on Independence "
@@ -202,6 +267,8 @@ def main():
          "Libyan naval base."),
         ("Iran: ", "US rejects Tehran's claims on seized tankers and USS "
          "Abraham Lincoln near Hormuz."),
+        ("Kuwait: ", "Italy says drone that killed 2 Italians was made "
+         "in Iran; Tehran denies it."),
     ])
     region_box(d, 517, 640, 497, 252, "NORTH AMERICA", (90, 40, 110), [
         ("Macy's Parade: ", "100th Thanksgiving Parade marches Sat after "
@@ -213,6 +280,9 @@ def main():
         ("Cyber: ", "hackers breach the US Air Force's Cloud One "
          "platform."),
         ("NBA: ", "Spurs edge Lakers into the NBA Cup knockout stage."),
+        ("Black Friday: ", "US online sales to cross $13bn, Adobe says."),
+        ("Canada: ", "Supreme Court upholds Quebec's religious-symbols "
+         "ban."),
     ])
 
     # Bottom row: Latin America + Africa (left), unverified claim (right)
